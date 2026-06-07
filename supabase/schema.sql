@@ -112,7 +112,7 @@ drop policy if exists "Profile photos are publicly readable" on storage.objects;
 create policy "Profile photos are publicly readable"
   on storage.objects
   for select
-  to public
+  to authenticated
   using (bucket_id = 'profile-photos');
 
 drop policy if exists "Users can upload own profile photos" on storage.objects;
