@@ -29,10 +29,10 @@ export default function SignupLivenessScreen() {
   return (
     <AuthScaffold
       eyebrow="Create account"
-      step={2}
+      step={4}
       subtitle="This placeholder preserves the integration seam for a camera-backed identity provider."
       title="Liveness check"
-      totalSteps={5}
+      totalSteps={7}
     >
       <View style={styles.cameraStub}>
         <View style={styles.faceRing}>

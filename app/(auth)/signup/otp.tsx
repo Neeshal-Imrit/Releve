@@ -21,7 +21,7 @@ export default function SignupOtpScreen() {
       }
 
       await verifySignupOtp(otp.trim());
-      router.push("/signup/liveness");
+      router.push("/signup/password");
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "Unable to verify code.");
     } finally {
@@ -47,7 +47,7 @@ export default function SignupOtpScreen() {
       step={1}
       subtitle={`Enter the one-time code sent to ${draft.phone || "your phone"}.`}
       title="Confirm the code"
-      totalSteps={5}
+      totalSteps={7}
     >
       <Field
         autoFocus

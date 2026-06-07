@@ -28,6 +28,7 @@ end $$;
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   phone text unique,
+  email text unique,
   date_of_birth date,
   gender public.gender,
   preference public.preference,
@@ -39,6 +40,8 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists email text unique;
 
 alter table public.profiles enable row level security;
 
@@ -87,8 +90,8 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, phone)
-  values (new.id, new.phone)
+  insert into public.profiles (id, phone, email)
+  values (new.id, new.phone, new.email)
   on conflict (id) do nothing;
 
   return new;

@@ -7,6 +7,7 @@ export type VerificationStatus = "pending" | "verified" | "rejected";
 export type Profile = {
   id: string;
   phone: string | null;
+  email: string | null;
   date_of_birth: string | null;
   gender: Gender | null;
   preference: Preference | null;
@@ -23,6 +24,7 @@ export type ProfileUpdate = Partial<
   Pick<
     Profile,
     | "phone"
+    | "email"
     | "date_of_birth"
     | "gender"
     | "preference"

@@ -1,12 +1,9 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
-import { AuthScaffold, Button, Field, InlineError, OptionPill } from "@/components/auth/AuthUI";
-import { theme } from "@/constants/theme";
+import { AuthScaffold, Button, CountryCodeDropdown, Field, InlineError } from "@/components/auth/AuthUI";
 import { useSignup } from "@/context/SignupContext";
-
-const COUNTRY_CODES = ["+1", "+44", "+33", "+230"];
+import { validateNationalPhoneNumber } from "@/utils/validation";
 
 export default function SignupPhoneScreen() {
   const router = useRouter();
@@ -18,6 +15,12 @@ export default function SignupPhoneScreen() {
     try {
       setError(undefined);
       setIsLoading(true);
+
+      const phoneError = validateNationalPhoneNumber(draft.nationalPhoneNumber);
+      if (phoneError) {
+        throw new Error(phoneError);
+      }
+
       await sendSignupOtp();
       router.push("/signup/otp");
     } catch (caughtError) {
@@ -33,16 +36,12 @@ export default function SignupPhoneScreen() {
       step={1}
       subtitle="Start with a phone number. We will send a one-time code through Supabase Auth SMS."
       title="Verify your phone"
-      totalSteps={5}
+      totalSteps={7}
     >
-      <Text style={styles.label}>Country code</Text>
-      <View style={styles.pillRow}>
-        {COUNTRY_CODES.map((code) => (
-          <OptionPill key={code} selected={draft.countryCode === code} onPress={() => updateDraft({ countryCode: code })}>
-            {code}
-          </OptionPill>
-        ))}
-      </View>
+      <CountryCodeDropdown
+        onChange={(countryId) => updateDraft({ countryId })}
+        value={draft.countryId}
+      />
       <Field
         keyboardType="phone-pad"
         label="Phone number"
@@ -58,16 +57,3 @@ export default function SignupPhoneScreen() {
     </AuthScaffold>
   );
 }
-
-const styles = StyleSheet.create({
-  label: {
-    color: theme.colors.textMuted,
-    fontSize: 13,
-    fontWeight: "600"
-  },
-  pillRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: theme.spacing.sm
-  }
-});

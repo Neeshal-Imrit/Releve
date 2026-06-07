@@ -6,7 +6,7 @@ import { AuthScaffold, Button, Field, InlineError, OptionPill } from "@/componen
 import { theme } from "@/constants/theme";
 import { useSignup } from "@/context/SignupContext";
 import type { Gender } from "@/types/profile";
-import { isAtLeastLegalAge, isValidIsoDate } from "@/utils/validation";
+import { formatDateOfBirthInput, isAtLeastLegalAge, isValidIsoDate } from "@/utils/validation";
 
 const GENDER_OPTIONS: Array<{ label: string; value: Gender }> = [
   { label: "Woman", value: "woman" },
@@ -45,16 +45,16 @@ export default function SignupDemographicsScreen() {
   return (
     <AuthScaffold
       eyebrow="Create account"
-      step={3}
+      step={5}
       subtitle="Confirm your eligibility and choose the profile details you want represented."
       title="Core details"
-      totalSteps={5}
+      totalSteps={7}
     >
       <Field
-        keyboardType="numbers-and-punctuation"
+        keyboardType="number-pad"
         label="Date of birth"
         maxLength={10}
-        onChangeText={(dateOfBirth) => updateDraft({ dateOfBirth })}
+        onChangeText={(dateOfBirth) => updateDraft({ dateOfBirth: formatDateOfBirthInput(dateOfBirth) })}
         placeholder="YYYY-MM-DD"
         value={draft.dateOfBirth}
       />

@@ -77,10 +77,10 @@ export default function SignupProfileScreen() {
   return (
     <AuthScaffold
       eyebrow="Create account"
-      step={5}
+      step={7}
       subtitle="These details are optional. Add enough texture to make your profile feel intentional."
       title="Profile"
-      totalSteps={5}
+      totalSteps={7}
     >
       <SectionTitle>Photos</SectionTitle>
       <View style={styles.photoGrid}>

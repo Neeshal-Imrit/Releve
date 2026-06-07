@@ -1,7 +1,8 @@
-import { type PropsWithChildren, type ReactNode } from "react";
+import { type PropsWithChildren, type ReactNode, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -15,6 +16,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { COUNTRY_OPTIONS, getCountryOption } from "@/constants/countryCodes";
 import { theme } from "@/constants/theme";
 
 type AuthScaffoldProps = PropsWithChildren<{
@@ -106,6 +108,69 @@ type OptionPillProps = PropsWithChildren<{
   selected: boolean;
   onPress: () => void;
 }>;
+
+type CountryCodeDropdownProps = {
+  label?: string;
+  value: string;
+  onChange: (countryId: string) => void;
+};
+
+export function CountryCodeDropdown({ label = "Country code", value, onChange }: CountryCodeDropdownProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const selected = getCountryOption(value);
+
+  return (
+    <View style={styles.fieldGroup}>
+      <Text style={styles.label}>{label}</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setIsOpen(true)}
+        style={({ pressed }) => [styles.dropdownTrigger, pressed && styles.pressed]}
+      >
+        <Text style={styles.dropdownValue}>
+          {selected.label} {selected.dialCode}
+        </Text>
+        <Text style={styles.dropdownChevron}>▾</Text>
+      </Pressable>
+      <Modal animationType="fade" onRequestClose={() => setIsOpen(false)} transparent visible={isOpen}>
+        <Pressable onPress={() => setIsOpen(false)} style={styles.dropdownBackdrop}>
+          <Pressable onPress={(event) => event.stopPropagation()} style={styles.dropdownSheet}>
+            <Text style={styles.dropdownSheetTitle}>Select country code</Text>
+            <ScrollView keyboardShouldPersistTaps="handled" style={styles.dropdownList}>
+              {COUNTRY_OPTIONS.map((option) => {
+                const isSelected = option.id === value;
+
+                return (
+                  <Pressable
+                    key={option.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    onPress={() => {
+                      onChange(option.id);
+                      setIsOpen(false);
+                    }}
+                    style={({ pressed }) => [
+                      styles.dropdownOption,
+                      isSelected && styles.dropdownOptionSelected,
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Text style={[styles.dropdownOptionLabel, isSelected && styles.dropdownOptionLabelSelected]}>
+                      {option.label}
+                    </Text>
+                    <Text style={[styles.dropdownOptionCode, isSelected && styles.dropdownOptionLabelSelected]}>
+                      {option.dialCode}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
 
 export function OptionPill({ children, selected, onPress }: OptionPillProps) {
   return (
@@ -296,5 +361,76 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     marginTop: theme.spacing.md
+  },
+  dropdownTrigger: {
+    alignItems: "center",
+    backgroundColor: theme.colors.panel,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    minHeight: 54,
+    paddingHorizontal: theme.spacing.md
+  },
+  dropdownValue: {
+    color: theme.colors.text,
+    fontSize: 17,
+    fontWeight: "600"
+  },
+  dropdownChevron: {
+    color: theme.colors.textMuted,
+    fontSize: 16
+  },
+  dropdownBackdrop: {
+    backgroundColor: "rgba(0, 0, 0, 0.72)",
+    flex: 1,
+    justifyContent: "flex-end"
+  },
+  dropdownSheet: {
+    backgroundColor: theme.colors.panelElevated,
+    borderTopLeftRadius: theme.radius.lg,
+    borderTopRightRadius: theme.radius.lg,
+    maxHeight: "70%",
+    paddingBottom: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.lg
+  },
+  dropdownSheetTitle: {
+    color: theme.colors.text,
+    fontSize: 18,
+    fontWeight: "700",
+    marginBottom: theme.spacing.md
+  },
+  dropdownList: {
+    flexGrow: 0
+  },
+  dropdownOption: {
+    alignItems: "center",
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.md
+  },
+  dropdownOptionSelected: {
+    backgroundColor: theme.colors.text,
+    borderColor: theme.colors.text
+  },
+  dropdownOptionLabel: {
+    color: theme.colors.text,
+    fontSize: 16,
+    fontWeight: "600"
+  },
+  dropdownOptionCode: {
+    color: theme.colors.textMuted,
+    fontSize: 16,
+    fontWeight: "600"
+  },
+  dropdownOptionLabelSelected: {
+    color: theme.colors.background
   }
 });

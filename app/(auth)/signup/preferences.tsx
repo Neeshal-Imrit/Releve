@@ -32,10 +32,10 @@ export default function SignupPreferencesScreen() {
   return (
     <AuthScaffold
       eyebrow="Create account"
-      step={4}
+      step={6}
       subtitle="Tell us who you are open to meeting. You can refine this later."
       title="Preferences"
-      totalSteps={5}
+      totalSteps={7}
     >
       <View style={styles.pillGrid}>
         {PREFERENCES.map((option) => (
