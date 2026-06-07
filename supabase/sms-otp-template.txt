@@ -1,0 +1,8 @@
+<!--
+  Paste this into Supabase Dashboard:
+  Authentication → Providers → Phone → SMS Message Template
+
+  Only {{ .Code }} is supported in SMS templates (not {{ .Token }}).
+-->
+
+Your Rélévé code is {{ .Code }}
