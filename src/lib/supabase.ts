@@ -33,8 +33,10 @@ export const supabase: SupabaseClient<Database> | null = isSupabaseConfigured
     })
   : null;
 
-if (supabase && Platform.OS !== "web") {
-  AppState.addEventListener("change", (state) => {
+const appStateListenerKey = "__releve_supabase_appstate_listener__";
+
+if (supabase && Platform.OS !== "web" && !(globalThis as any)[appStateListenerKey]) {
+  (globalThis as any)[appStateListenerKey] = AppState.addEventListener("change", (state) => {
     if (state === "active") {
       void supabase.auth.startAutoRefresh();
       return;

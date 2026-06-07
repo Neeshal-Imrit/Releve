@@ -41,7 +41,18 @@ export type Database = {
     Tables: {
       profiles: {
         Row: Profile;
-        Insert: Omit<Profile, "created_at" | "updated_at"> & {
+        Insert: {
+          id: string;
+          phone?: string | null;
+          email?: string | null;
+          date_of_birth?: string | null;
+          gender?: Gender | null;
+          preference?: Preference | null;
+          bio?: string | null;
+          interests?: string[];
+          photo_urls?: string[];
+          verification_status?: VerificationStatus;
+          onboarding_completed?: boolean;
           created_at?: string;
           updated_at?: string;
         };
