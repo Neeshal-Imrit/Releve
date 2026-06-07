@@ -1,0 +1,43 @@
+{
+  "name": "releve",
+  "version": "1.0.0",
+  "description": "Rélévé mobile application",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Neeshal-Imrit/Releve.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Neeshal-Imrit/Releve/issues"
+  },
+  "homepage": "https://github.com/Neeshal-Imrit/Releve#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.107.0",
+    "expo": "^56.0.9",
+    "expo-auth-session": "^56.0.13",
+    "expo-image-picker": "^56.0.16",
+    "expo-router": "^56.2.9",
+    "expo-secure-store": "^56.0.4",
+    "expo-web-browser": "^56.0.5",
+    "react": "^19.2.7",
+    "react-native": "^0.85.3",
+    "react-native-gesture-handler": "^3.0.0",
+    "react-native-safe-area-context": "^5.8.0",
+    "react-native-screens": "^4.25.2",
+    "react-native-url-polyfill": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "typescript": "^6.0.3"
+  }
+}
