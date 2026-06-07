@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useState, type PropsWithChildren } from "react";
 
 import { getSupabaseOrThrow } from "@/lib/supabase";
-import type { Gender, Preference, ProfileUpdate, VerificationStatus } from "@/types/profile";
+import type { Database, Gender, Preference, VerificationStatus } from "@/types/profile";
 
 const PROFILE_PHOTO_BUCKET = "profile-photos";
 
@@ -143,7 +143,7 @@ export function SignupProvider({ children }: PropsWithChildren) {
           photoUrls.push(data.publicUrl);
         }
 
-        const profile: ProfileUpdate & { id: string } = {
+        const profile: Database["public"]["Tables"]["profiles"]["Insert"] = {
           id: user.id,
           phone: draft.phone || user.phone || null,
           date_of_birth: draft.dateOfBirth,
