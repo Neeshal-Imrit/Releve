@@ -213,7 +213,7 @@ export function SignupProvider({ children }: PropsWithChildren) {
             return;
           }
 
-          throw new Error(formatAuthError(error, "Unable to save password."));
+          throw new Error(formatAuthError(signInError, "Unable to save password."));
         }
 
         throw new Error(formatAuthError(error, "Unable to save password."));
