@@ -5,4 +5,4 @@
   Only {{ .Code }} is supported in SMS templates (not {{ .Token }}).
 -->
 
-Your Rélévé code is {{ .Code }}
+Your Révéle code is {{ .Code }}

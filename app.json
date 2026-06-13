@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Rélévé",
+    "name": "Révéle",
     "slug": "releve",
     "scheme": "releve",
     "version": "1.0.0",
@@ -15,9 +15,10 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Rélévé to access your photos so you can add profile images."
+          "photosPermission": "Allow Révéle to access your photos so you can add profile images."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true

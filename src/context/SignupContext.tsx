@@ -28,6 +28,10 @@ export type SignupDraft = {
   photoUris: string[];
 };
 
+type SubmitProfileOptions = {
+  skipOptionalDetails?: boolean;
+};
+
 type SignupContextValue = {
   draft: SignupDraft;
   updateDraft: (nextDraft: Partial<SignupDraft>) => void;
@@ -38,7 +42,7 @@ type SignupContextValue = {
   sendSignupEmailOtp: (email: string) => Promise<void>;
   verifySignupEmailOtp: (token: string) => Promise<void>;
   markLivenessVerified: () => void;
-  submitProfile: () => Promise<void>;
+  submitProfile: (options?: SubmitProfileOptions) => Promise<void>;
 };
 
 const initialDraft: SignupDraft = {
@@ -284,29 +288,32 @@ export function SignupProvider({ children }: PropsWithChildren) {
       markLivenessVerified: () => {
         setDraft((current) => ({ ...current, verificationStatus: "verified" }));
       },
-      submitProfile: async () => {
+      submitProfile: async (options?: SubmitProfileOptions) => {
         const supabase = getSupabaseOrThrow();
         const user = await assertVerifiedContactMethods();
+        const skipOptionalDetails = options?.skipOptionalDetails ?? false;
 
         const photoUrls: string[] = [];
-        for (const uri of draft.photoUris) {
-          const response = await fetch(uri);
-          const blob = await response.blob();
-          const extension = uri.split(".").pop()?.split("?")[0] || "jpg";
-          const filePath = `${user.id}/${Date.now()}-${photoUrls.length}.${extension}`;
-          const { error: uploadError } = await supabase.storage
-            .from(PROFILE_PHOTO_BUCKET)
-            .upload(filePath, blob, {
-              contentType: blob.type || "image/jpeg",
-              upsert: true
-            });
+        if (!skipOptionalDetails) {
+          for (const uri of draft.photoUris) {
+            const response = await fetch(uri);
+            const blob = await response.blob();
+            const extension = uri.split(".").pop()?.split("?")[0] || "jpg";
+            const filePath = `${user.id}/${Date.now()}-${photoUrls.length}.${extension}`;
+            const { error: uploadError } = await supabase.storage
+              .from(PROFILE_PHOTO_BUCKET)
+              .upload(filePath, blob, {
+                contentType: blob.type || "image/jpeg",
+                upsert: true
+              });
 
-          if (uploadError) {
-            throw uploadError;
+            if (uploadError) {
+              throw uploadError;
+            }
+
+            const { data } = supabase.storage.from(PROFILE_PHOTO_BUCKET).getPublicUrl(filePath);
+            photoUrls.push(data.publicUrl);
           }
-
-          const { data } = supabase.storage.from(PROFILE_PHOTO_BUCKET).getPublicUrl(filePath);
-          photoUrls.push(data.publicUrl);
         }
 
         const profile: Database["public"]["Tables"]["profiles"]["Insert"] = {
@@ -316,8 +323,8 @@ export function SignupProvider({ children }: PropsWithChildren) {
           date_of_birth: draft.dateOfBirth,
           gender: draft.gender,
           preference: draft.preference,
-          bio: draft.bio.trim() || null,
-          interests: draft.interests,
+          bio: skipOptionalDetails ? null : draft.bio.trim() || null,
+          interests: skipOptionalDetails ? [] : draft.interests,
           photo_urls: photoUrls,
           verification_status: draft.verificationStatus,
           onboarding_completed: true

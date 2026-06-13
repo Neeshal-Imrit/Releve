@@ -1,34 +1,35 @@
-import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
 
-import { AuthScaffold, Button, CountryCodeDropdown, Field, InlineError } from "@/components/auth/AuthUI";
-import { DEFAULT_COUNTRY_ID, getDialCode } from "@/constants/countryCodes";
-import { theme } from "@/constants/theme";
+import { AuthScaffold, Button, Field, InlineError } from "@/components/auth/AuthUI";
+import { useAuth } from "@/context/AuthContext";
 import { getSupabaseOrThrow } from "@/lib/supabase";
 import { formatAuthError } from "@/utils/authErrors";
-
-function buildPhone(countryId: string, nationalPhoneNumber: string) {
-  return `${getDialCode(countryId)}${nationalPhoneNumber.replace(/\D/g, "")}`;
-}
+import { isValidEmail, normalizeEmail } from "@/utils/validation";
 
 export default function SignInScreen() {
-  const [countryId, setCountryId] = useState(DEFAULT_COUNTRY_ID);
-  const [nationalPhoneNumber, setNationalPhoneNumber] = useState("");
+  const router = useRouter();
+  const { session } = useAuth();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState<string>();
   const [error, setError] = useState<string>();
 
-  const phone = buildPhone(countryId, nationalPhoneNumber);
+  useEffect(() => {
+    if (session) {
+      router.replace("/welcome");
+    }
+  }, [router, session]);
 
   async function signIn() {
     try {
       setError(undefined);
-      setMessage(undefined);
       setIsLoading(true);
 
-      if (phone.length < 8) {
-        throw new Error("Enter a valid phone number.");
+      const normalizedEmail = normalizeEmail(email);
+
+      if (!isValidEmail(normalizedEmail)) {
+        throw new Error("Enter a valid email address.");
       }
 
       if (!password) {
@@ -37,7 +38,7 @@ export default function SignInScreen() {
 
       const supabase = getSupabaseOrThrow();
       const { error: authError } = await supabase.auth.signInWithPassword({
-        phone,
+        email: normalizedEmail,
         password
       });
 
@@ -45,7 +46,7 @@ export default function SignInScreen() {
         throw new Error(formatAuthError(authError, "Unable to sign in."));
       }
 
-      setMessage("You are signed in.");
+      router.replace("/welcome");
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "Unable to sign in.");
     } finally {
@@ -57,16 +58,18 @@ export default function SignInScreen() {
     <AuthScaffold
       eyebrow="Welcome back"
       title="Sign in"
-      subtitle="Use the phone number and password attached to your Rélévé account."
+      subtitle="Use the email address and password attached to your Révéle account."
     >
-      <CountryCodeDropdown onChange={setCountryId} value={countryId} />
       <Field
-        keyboardType="phone-pad"
-        label="Phone number"
-        onChangeText={setNationalPhoneNumber}
-        placeholder="555 123 4567"
-        textContentType="telephoneNumber"
-        value={nationalPhoneNumber}
+        autoCapitalize="none"
+        autoComplete="email"
+        autoCorrect={false}
+        keyboardType="email-address"
+        label="Email address"
+        onChangeText={setEmail}
+        placeholder="you@example.com"
+        textContentType="emailAddress"
+        value={email}
       />
       <Field
         autoComplete="password"
@@ -77,7 +80,6 @@ export default function SignInScreen() {
         textContentType="password"
         value={password}
       />
-      {message ? <Text style={styles.success}>{message}</Text> : null}
       <InlineError message={error} />
       <Button loading={isLoading} onPress={signIn}>
         Sign In
@@ -85,11 +87,3 @@ export default function SignInScreen() {
     </AuthScaffold>
   );
 }
-
-const styles = StyleSheet.create({
-  success: {
-    color: theme.colors.success,
-    fontSize: 14,
-    lineHeight: 20
-  }
-});

@@ -54,7 +54,7 @@ export function formatAuthError(error: unknown, fallback = "Something went wrong
   }
 
   if (lower.includes("invalid login credentials")) {
-    return "Invalid phone number or password.";
+    return "Invalid email address or password.";
   }
 
   return message;

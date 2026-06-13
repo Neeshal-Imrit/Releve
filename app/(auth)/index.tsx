@@ -12,7 +12,7 @@ export default function AuthGatewayScreen() {
   return (
     <AuthScaffold
       eyebrow="Private membership"
-      title="Rélévé"
+      title="Révéle"
       subtitle="A refined introduction to your next connection. Verify once, move with confidence."
       footer={
         <View style={styles.footerActions}>

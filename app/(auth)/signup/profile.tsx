@@ -48,11 +48,11 @@ export default function SignupProfileScreen() {
     updateDraft({ photoUris: draft.photoUris.filter((item) => item !== uri) });
   }
 
-  async function finish() {
+  async function completeProfile(skipOptionalDetails = false) {
     try {
       setError(undefined);
       setIsLoading(true);
-      await submitProfile();
+      await submitProfile({ skipOptionalDetails });
       resetDraft();
       setIsComplete(true);
     } catch (caughtError) {
@@ -66,10 +66,10 @@ export default function SignupProfileScreen() {
     return (
       <AuthScaffold
         eyebrow="You're in"
-        subtitle="Your profile has been saved. Continue into the app shell when the main experience is ready."
-        title="Welcome to Rélévé"
+        subtitle="Your profile has been saved."
+        title="Welcome to Révéle"
       >
-        <Button onPress={() => router.replace("/")}>Return to Start</Button>
+        <Button onPress={() => router.replace("/welcome")}>Continue</Button>
       </AuthScaffold>
     );
   }
@@ -119,10 +119,10 @@ export default function SignupProfileScreen() {
         value={draft.bio}
       />
       <InlineError message={error} />
-      <Button loading={isLoading} onPress={finish}>
+      <Button loading={isLoading} onPress={() => completeProfile()}>
         Finish Profile
       </Button>
-      <Button disabled={isLoading} onPress={finish} variant="ghost">
+      <Button disabled={isLoading} onPress={() => completeProfile(true)} variant="ghost">
         Skip Optional Details
       </Button>
     </AuthScaffold>

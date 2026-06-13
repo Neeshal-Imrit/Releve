@@ -1,4 +1,5 @@
-import { type PropsWithChildren, type ReactNode, useState } from "react";
+import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import { type PropsWithChildren, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -18,6 +19,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { COUNTRY_OPTIONS, getCountryOption } from "@/constants/countryCodes";
 import { theme } from "@/constants/theme";
+import {
+  formatDateOfBirthDisplay,
+  formatDateToIso,
+  getEarliestAllowedBirthDate,
+  getLatestAllowedBirthDate,
+  parseIsoDate
+} from "@/utils/validation";
 
 type AuthScaffoldProps = PropsWithChildren<{
   eyebrow?: string;
@@ -172,6 +180,70 @@ export function CountryCodeDropdown({ label = "Country code", value, onChange }:
   );
 }
 
+type DateOfBirthPickerProps = {
+  label?: string;
+  value: string;
+  onChange: (isoDate: string) => void;
+};
+
+export function DateOfBirthPicker({ label = "Date of birth", value, onChange }: DateOfBirthPickerProps) {
+  const minimumDate = useMemo(() => getEarliestAllowedBirthDate(), []);
+  const maximumDate = useMemo(() => getLatestAllowedBirthDate(), []);
+  const didSetDefault = useRef(false);
+  const [selectedDate, setSelectedDate] = useState(() => parseIsoDate(value) ?? maximumDate);
+
+  useEffect(() => {
+    const parsed = parseIsoDate(value);
+
+    if (parsed) {
+      setSelectedDate(parsed);
+      return;
+    }
+
+    if (!didSetDefault.current) {
+      didSetDefault.current = true;
+      onChange(formatDateToIso(maximumDate));
+    }
+  }, [maximumDate, onChange, value]);
+
+  function handleChange(_event: DateTimePickerEvent, date?: Date) {
+    if (!date) {
+      return;
+    }
+
+    const clampedDate =
+      date.getTime() > maximumDate.getTime()
+        ? maximumDate
+        : date.getTime() < minimumDate.getTime()
+          ? minimumDate
+          : date;
+
+    setSelectedDate(clampedDate);
+    onChange(formatDateToIso(clampedDate));
+  }
+
+  const displayValue = formatDateOfBirthDisplay(value || formatDateToIso(selectedDate));
+
+  return (
+    <View style={styles.fieldGroup}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.datePickerValue}>{displayValue}</Text>
+      <View style={styles.datePickerWrap}>
+        <DateTimePicker
+          display={Platform.OS === "ios" ? "inline" : "calendar"}
+          maximumDate={maximumDate}
+          minimumDate={minimumDate}
+          mode="date"
+          onChange={handleChange}
+          themeVariant="dark"
+          value={selectedDate}
+        />
+      </View>
+      <Text style={styles.datePickerHint}>Select a date on or before {formatDateOfBirthDisplay(formatDateToIso(maximumDate))}.</Text>
+    </View>
+  );
+}
+
 export function OptionPill({ children, selected, onPress }: OptionPillProps) {
   return (
     <Pressable
@@ -308,6 +380,23 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: theme.colors.danger
+  },
+  datePickerValue: {
+    color: theme.colors.text,
+    fontSize: 17,
+    fontWeight: "600"
+  },
+  datePickerWrap: {
+    backgroundColor: theme.colors.panel,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    overflow: "hidden"
+  },
+  datePickerHint: {
+    color: theme.colors.textSubtle,
+    fontSize: 13,
+    lineHeight: 18
   },
   error: {
     color: theme.colors.danger,

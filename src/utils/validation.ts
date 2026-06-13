@@ -1,4 +1,5 @@
-const LEGAL_AGE = 18;
+export const LEGAL_AGE = 18;
+const MAX_BIRTHDATE_AGE = 100;
 
 export const MIN_PASSWORD_LENGTH = 8;
 export const MIN_NATIONAL_PHONE_DIGITS = 7;
@@ -64,6 +65,50 @@ export function validatePasswordConfirmation(password: string, confirmPassword: 
   }
 
   return null;
+}
+
+export function getLatestAllowedBirthDate() {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setFullYear(date.getFullYear() - LEGAL_AGE);
+  return date;
+}
+
+export function getEarliestAllowedBirthDate() {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setFullYear(date.getFullYear() - MAX_BIRTHDATE_AGE);
+  return date;
+}
+
+export function formatDateToIso(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function parseIsoDate(value: string) {
+  if (!isValidIsoDate(value)) {
+    return null;
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day, 12, 0, 0, 0);
+}
+
+export function formatDateOfBirthDisplay(isoDate: string) {
+  const parsed = parseIsoDate(isoDate);
+
+  if (!parsed) {
+    return isoDate;
+  }
+
+  return parsed.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
 }
 
 export function isValidIsoDate(value: string) {

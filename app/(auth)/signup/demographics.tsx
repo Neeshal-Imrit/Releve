@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
-import { AuthScaffold, Button, Field, InlineError, OptionPill } from "@/components/auth/AuthUI";
+import { AuthScaffold, Button, DateOfBirthPicker, InlineError, OptionPill } from "@/components/auth/AuthUI";
 import { theme } from "@/constants/theme";
 import { useSignup } from "@/context/SignupContext";
 import type { Gender } from "@/types/profile";
-import { formatDateOfBirthInput, isAtLeastLegalAge, isValidIsoDate } from "@/utils/validation";
+import { isAtLeastLegalAge, isValidIsoDate } from "@/utils/validation";
 
 const GENDER_OPTIONS: Array<{ label: string; value: Gender }> = [
   { label: "Woman", value: "woman" },
@@ -25,12 +25,12 @@ export default function SignupDemographicsScreen() {
     setError(undefined);
 
     if (!isValidIsoDate(draft.dateOfBirth)) {
-      setError("Enter your date of birth as YYYY-MM-DD.");
+      setError("Select your date of birth.");
       return;
     }
 
     if (!isAtLeastLegalAge(draft.dateOfBirth)) {
-      setError("You must be at least 18 years old to use Rélévé.");
+      setError("You must be at least 18 years old to use Révéle.");
       return;
     }
 
@@ -50,12 +50,9 @@ export default function SignupDemographicsScreen() {
       title="Core details"
       totalSteps={7}
     >
-      <Field
-        keyboardType="number-pad"
+      <DateOfBirthPicker
         label="Date of birth"
-        maxLength={10}
-        onChangeText={(dateOfBirth) => updateDraft({ dateOfBirth: formatDateOfBirthInput(dateOfBirth) })}
-        placeholder="YYYY-MM-DD"
+        onChange={(dateOfBirth) => updateDraft({ dateOfBirth })}
         value={draft.dateOfBirth}
       />
       <View style={styles.pillGrid}>

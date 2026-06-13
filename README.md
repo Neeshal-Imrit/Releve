@@ -1,4 +1,4 @@
-# Rélévé
+# Révéle
 
 Premium Expo Router authentication and onboarding flow for a React Native mobile app using Supabase Auth,
 Supabase Database, `expo-secure-store`, and strict TypeScript.
@@ -46,20 +46,21 @@ supabase/
    - Open **Authentication → Email Templates → Change email address**.
    - Replace the template body with `supabase/email-change-otp-template.html` so the email includes `{{ .Token }}` instead of only a magic link.
    - Under **Authentication → Providers → Email**, set **Email OTP length** to `6` to match the app.
-   - Set the subject to something like `Your Rélévé email verification code`.
+   - Set the subject to something like `Your Révéle email verification code`.
 4. Configure **Resend** custom SMTP in Supabase:
    - In [Resend](https://resend.com), add and verify your domain (SPF + DKIM DNS records).
    - Create an API key.
    - In Supabase: **Authentication → Emails → SMTP Settings → Enable Custom SMTP**.
    - Host `smtp.resend.com`, Port `465`, Username `resend`, Password = your Resend API key.
    - Sender email: `noreply@yourdomain.com` (must use your verified domain).
-   - Sender name: `Rélévé`.
+   - Sender name: `Révéle`.
    - Save, then raise the email rate limit under **Authentication → Rate Limits** if needed.
 5. Add environment variables:
 
 ```sh
 EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+EXPO_PUBLIC_LAUNCH_DATE=2026-09-01
 ```
 
 6. Start the app:
@@ -71,10 +72,10 @@ npm run start
 
 ## Notes
 
-- Supabase sessions are persisted through `expo-secure-store` in `src/lib/supabase.ts`.
+- Supabase sessions are persisted with an encrypted `LargeSecureStore` adapter (AES key in `expo-secure-store`, session in AsyncStorage) in `src/lib/supabase.ts`.
 - Signup requires a unique, verified phone (SMS OTP) and a unique, verified email (email OTP) before onboarding can finish.
 - Signup then requires a password via `supabase.auth.updateUser({ password })`.
-- Sign-in uses `supabase.auth.signInWithPassword({ phone, password })`.
+- Sign-in uses `supabase.auth.signInWithPassword({ email, password })`.
 - Phone and email uniqueness are enforced by Supabase Auth and mirrored with unique constraints on `public.profiles`.
 - Supabase hashes passwords server-side with bcrypt in `auth.users.encrypted_password`; the app never stores raw passwords.
 - Phone signup writes extended profile data to `public.profiles`.
