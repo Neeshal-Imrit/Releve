@@ -46,7 +46,7 @@ export function formatAuthError(error: unknown, fallback = "Something went wrong
   }
 
   if (isPasswordReuseError(error)) {
-    return "This phone number already has a password from a previous signup attempt. Sign in with that password, or delete the user in Supabase Authentication → Users and try again.";
+    return "This phone number already has a password from a previous signup attempt. Try signing in instead.";
   }
 
   if (isCurrentPasswordRequiredError(error)) {
