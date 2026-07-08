@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { AuthScaffold, Button, Field, InlineError } from "@/components/auth/AuthUI";
 import { useAuth } from "@/context/AuthContext";
 import { getSupabaseOrThrow } from "@/lib/supabase";
+import { navigateAfterAuth } from "@/lib/navigateAfterAuth";
 import { formatAuthError } from "@/utils/authErrors";
 import { isValidEmail, normalizeEmail } from "@/utils/validation";
 
@@ -16,9 +17,29 @@ export default function SignInScreen() {
   const [error, setError] = useState<string>();
 
   useEffect(() => {
-    if (session) {
-      router.replace("/welcome");
+    const userId = session?.user.id;
+
+    if (!userId) {
+      return;
     }
+
+    let isMounted = true;
+
+    async function redirectSignedInUser(signedInUserId: string) {
+      try {
+        await navigateAfterAuth(signedInUserId, router);
+      } catch (caughtError) {
+        if (isMounted) {
+          setError(caughtError instanceof Error ? caughtError.message : "Unable to continue.");
+        }
+      }
+    }
+
+    void redirectSignedInUser(userId);
+
+    return () => {
+      isMounted = false;
+    };
   }, [router, session]);
 
   async function signIn() {
@@ -37,7 +58,7 @@ export default function SignInScreen() {
       }
 
       const supabase = getSupabaseOrThrow();
-      const { error: authError } = await supabase.auth.signInWithPassword({
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
         password
       });
@@ -46,7 +67,11 @@ export default function SignInScreen() {
         throw new Error(formatAuthError(authError, "Unable to sign in."));
       }
 
-      router.replace("/welcome");
+      if (!data.user?.id) {
+        throw new Error("Unable to sign in.");
+      }
+
+      await navigateAfterAuth(data.user.id, router);
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "Unable to sign in.");
     } finally {

@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, useState, type PropsWithChildren } 
 
 import { DEFAULT_COUNTRY_ID, getDialCode } from "@/constants/countryCodes";
 import { getSupabaseOrThrow } from "@/lib/supabase";
+import { uploadProfilePhotoUris } from "@/lib/profilePhotos";
 import type { Database, Gender, Preference, VerificationStatus } from "@/types/profile";
 import { formatAuthError, isPasswordReuseError } from "@/utils/authErrors";
 import {
@@ -11,8 +12,6 @@ import {
   validateNationalPhoneNumber,
   validatePassword
 } from "@/utils/validation";
-
-const PROFILE_PHOTO_BUCKET = "profile-photos";
 
 export type SignupDraft = {
   countryId: string;
@@ -293,28 +292,7 @@ export function SignupProvider({ children }: PropsWithChildren) {
         const user = await assertVerifiedContactMethods();
         const skipOptionalDetails = options?.skipOptionalDetails ?? false;
 
-        const photoUrls: string[] = [];
-        if (!skipOptionalDetails) {
-          for (const uri of draft.photoUris) {
-            const response = await fetch(uri);
-            const blob = await response.blob();
-            const extension = uri.split(".").pop()?.split("?")[0] || "jpg";
-            const filePath = `${user.id}/${Date.now()}-${photoUrls.length}.${extension}`;
-            const { error: uploadError } = await supabase.storage
-              .from(PROFILE_PHOTO_BUCKET)
-              .upload(filePath, blob, {
-                contentType: blob.type || "image/jpeg",
-                upsert: true
-              });
-
-            if (uploadError) {
-              throw uploadError;
-            }
-
-            const { data } = supabase.storage.from(PROFILE_PHOTO_BUCKET).getPublicUrl(filePath);
-            photoUrls.push(data.publicUrl);
-          }
-        }
+        const photoUrls = skipOptionalDetails ? [] : await uploadProfilePhotoUris(user.id, draft.photoUris);
 
         const profile: Database["public"]["Tables"]["profiles"]["Insert"] = {
           id: user.id,

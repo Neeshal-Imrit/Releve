@@ -1,17 +1,21 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import * as ImagePicker from "expo-image-picker";
+import { pickProfileImage } from "@/utils/pickProfileImage";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AuthScaffold, Button, Field, InlineError, OptionPill, SectionTitle } from "@/components/auth/AuthUI";
+import { REQUIRED_PROFILE_PHOTOS } from "@/constants/profilePhotos";
 import { theme } from "@/constants/theme";
+import { useAuth } from "@/context/AuthContext";
 import { useSignup } from "@/context/SignupContext";
+import { navigateAfterAuth } from "@/lib/navigateAfterAuth";
 
 const BIO_LIMIT = 160;
 const INTERESTS = ["Art", "Dining", "Fitness", "Travel", "Design", "Music", "Film", "Wellness", "Fashion"];
 
 export default function SignupProfileScreen() {
   const router = useRouter();
+  const { user } = useAuth();
   const { draft, resetDraft, submitProfile, updateDraft } = useSignup();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>();
@@ -25,22 +29,11 @@ export default function SignupProfileScreen() {
   }
 
   async function pickPhoto() {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const uri = await pickProfileImage();
 
-    if (!permission.granted) {
-      setError("Photo library permission is required to add profile photos.");
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: true,
-      aspect: [4, 5],
-      mediaTypes: ["images"],
-      quality: 0.85
-    });
-
-    if (!result.canceled) {
-      updateDraft({ photoUris: [...draft.photoUris, result.assets[0].uri].slice(0, 6) });
+    if (uri) {
+      setError(undefined);
+      updateDraft({ photoUris: [...draft.photoUris, uri].slice(0, REQUIRED_PROFILE_PHOTOS) });
     }
   }
 
@@ -51,6 +44,12 @@ export default function SignupProfileScreen() {
   async function completeProfile(skipOptionalDetails = false) {
     try {
       setError(undefined);
+
+      if (!skipOptionalDetails && draft.photoUris.length !== REQUIRED_PROFILE_PHOTOS) {
+        setError(`Add exactly ${REQUIRED_PROFILE_PHOTOS} photos to finish your profile.`);
+        return;
+      }
+
       setIsLoading(true);
       await submitProfile({ skipOptionalDetails });
       resetDraft();
@@ -69,7 +68,17 @@ export default function SignupProfileScreen() {
         subtitle="Your profile has been saved."
         title="Welcome to Révéle"
       >
-        <Button onPress={() => router.replace("/welcome")}>Continue</Button>
+        <Button
+          onPress={() => {
+            if (user?.id) {
+              void navigateAfterAuth(user.id, router);
+            } else {
+              router.replace("/welcome");
+            }
+          }}
+        >
+          Continue
+        </Button>
       </AuthScaffold>
     );
   }
@@ -78,7 +87,7 @@ export default function SignupProfileScreen() {
     <AuthScaffold
       eyebrow="Create account"
       step={7}
-      subtitle="These details are optional. Add enough texture to make your profile feel intentional."
+      subtitle="Add exactly 6 photos, or skip this step and add them after sign-in."
       title="Profile"
       totalSteps={7}
     >
@@ -90,7 +99,7 @@ export default function SignupProfileScreen() {
             <Text style={styles.removeText}>Remove</Text>
           </Pressable>
         ))}
-        {draft.photoUris.length < 6 ? (
+        {draft.photoUris.length < REQUIRED_PROFILE_PHOTOS ? (
           <Pressable onPress={pickPhoto} style={styles.addPhoto}>
             <Text style={styles.addPhotoText}>+</Text>
             <Text style={styles.addPhotoLabel}>Add photo</Text>
@@ -119,7 +128,11 @@ export default function SignupProfileScreen() {
         value={draft.bio}
       />
       <InlineError message={error} />
-      <Button loading={isLoading} onPress={() => completeProfile()}>
+      <Button
+        disabled={isLoading || draft.photoUris.length !== REQUIRED_PROFILE_PHOTOS}
+        loading={isLoading}
+        onPress={() => completeProfile()}
+      >
         Finish Profile
       </Button>
       <Button disabled={isLoading} onPress={() => completeProfile(true)} variant="ghost">

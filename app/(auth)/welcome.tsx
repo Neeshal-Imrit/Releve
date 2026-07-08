@@ -7,6 +7,7 @@ import { Button } from "@/components/auth/AuthUI";
 import { APP_NAME, getLaunchDateLabel } from "@/constants/launch";
 import { theme } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
+import { getPostAuthPath, getProfilePhotoCount } from "@/lib/profilePhotos";
 
 const accent = "#D8C8A8";
 
@@ -18,7 +19,30 @@ export default function WelcomeScreen() {
   useEffect(() => {
     if (!isLoading && !session) {
       router.replace("/");
+      return;
     }
+
+    if (!session?.user.id) {
+      return;
+    }
+
+    let isMounted = true;
+
+    getProfilePhotoCount(session.user.id)
+      .then((photoCount) => {
+        if (isMounted && getPostAuthPath(photoCount) === "/photos") {
+          router.replace("/photos");
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          router.replace("/photos");
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, [isLoading, router, session]);
 
   async function handleSignOut() {
@@ -52,6 +76,7 @@ export default function WelcomeScreen() {
         {user?.email ? <Text style={styles.email}>{user.email}</Text> : null}
       </View>
       <View style={styles.footer}>
+        <Button onPress={() => router.push("/edit-profile")}>Edit Profile</Button>
         <Button onPress={handleSignOut} variant="ghost">
           Sign Out
         </Button>
@@ -129,6 +154,7 @@ const styles = StyleSheet.create({
     textAlign: "center"
   },
   footer: {
+    gap: theme.spacing.md,
     paddingBottom: theme.spacing.lg,
     paddingHorizontal: theme.spacing.lg
   },
